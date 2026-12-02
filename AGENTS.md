@@ -32,19 +32,20 @@
 
 1. **Canvas и `resize()`**: считает `W, H, roadW, roadX, laneW, carW, carH, carY`. Ширина дороги `min(0.84·W, 0.62·H, 460)`.
 2. **Настройки**: `DEF` (значения по умолчанию), `PARAMS` (подписи и диапазоны ползунков), объект `S` (текущие значения), панель настроек строится из `PARAMS`.
-3. **Пауза и рекорды**: `setPause()`, `isPaused()`, таблица `scores` (топ 10, `{s: счёт, d: время}`), панели.
+3. **Пауза и рекорды**: `setPause()`, `isPaused()`, таблица `scores` (топ 10, `{s: счёт, d: время, v: макс. скорость в км/ч}`), панели.
 4. **Состояние**: `st` (`'ready' | 'play' | 'over'`), `lane`, `cx` (плавная позиция), `obs`, `dist`, `score`, `lives`, `speed`, `ptime`, `inv`, `shake`.
 5. **Ввод**: `pointerdown` (левая половина экрана: полоса влево, правая: вправо), клавиши ← → A D, P/Esc.
 6. **Препятствия**: `TYPES` (типы и веса), `makeObs()`, `spawnRow()`.
 7. **`update(dt)`**: скорость, генерация рядов, обочина, движение, столкновения.
 8. **Рисование**: `rr()` (скруглённый прямоугольник), `drawCar`, `drawTruck`, `cone`, `barrier`, `drawPothole`, `drawBlocks`, `drawWorks`, `drawObs`, обочина `spawnDeco/drawDeco`, `draw()`.
-9. **Цикл**: `loop()` через `requestAnimationFrame`, `dt` ограничен 0.05 с.
+9. **Цикл**: `loop()` через `requestAnimationFrame`, `dt` ограничен 0.05 с и сглажен (`dtS`), контекст canvas создан с `alpha: false`.
 
 ## Ключевые формулы
 
 ```
 maxSpeed = H * (v0 + (v1 - v0) * min(ptime / ramp, 1))     // v0, v1 из настроек, км/ч / 100
 speed    = min(maxSpeed, speed + H * accel/100 * dt)
+vis     += (speed - vis) * min(1, 8 * dt)           // этим значением двигается мир, так удар не даёт рывка
 удар:    speed *= 1 - crash/100, lives--, inv = S.inv
 яма:     speed *= 1 - crash/200, жизнь не отнимается
 gap      = max(2.4·carH, 1.5·rowH + 1.2·carH, speed · max(minGap, 0.95 - dist/(400·H)))
@@ -58,7 +59,7 @@ score    = floor(dist / H * 10)
 | Ключ | Что |
 |---|---|
 | `trassa-settings` | JSON с текущими настройками (`S`) |
-| `trassa-scores` | JSON-массив топ-10: `[{s, d}]` |
+| `trassa-scores` | JSON-массив топ-10: `[{s, d, v}]`, `v` — максимальная скорость заезда (у старых записей может не быть) |
 | `trassa-best` | Старый одиночный рекорд, остаётся для совместимости |
 
 ## Как добавить типичные вещи
