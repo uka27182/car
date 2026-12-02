@@ -8,10 +8,12 @@
 <style>
 html,body{margin:0;height:100%;background:#161b22;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-#gear{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;width:44px;height:44px;border:0;border-radius:12px;background:rgba(12,16,22,.55);color:#e8e6df;display:grid;place-items:center;padding:0;cursor:pointer}
-#gear svg{width:24px;height:24px}
-#panel{position:fixed;inset:0;background:rgba(12,16,22,.86);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
-#panel[hidden]{display:none}
+#bar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:8px;display:flex;gap:8px}
+.ib{width:53px;height:53px;border:0;border-radius:14px;background:rgba(12,16,22,.55);color:#e8e6df;display:grid;place-items:center;padding:0;cursor:pointer}
+.ib:disabled{opacity:.35}
+.ib svg{width:29px;height:29px}
+#panel,#scores{position:fixed;inset:0;background:rgba(12,16,22,.86);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
+#panel[hidden],#scores[hidden]{display:none}
 .card{width:100%;max-width:400px;max-height:100%;overflow:auto;background:#1c222b;border-radius:16px;padding:16px 18px;box-sizing:border-box;color:#e8e6df;font:15px system-ui,sans-serif}
 .card h2{margin:0 0 8px;font-size:20px;color:#ffb703}
 .row{margin:12px 0}
@@ -20,15 +22,20 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .row input{width:100%;accent-color:#ffb703;margin:0}
 .btns{display:flex;gap:10px;margin-top:16px}
 .btns button{flex:1;padding:12px;border:0;border-radius:10px;font:600 15px system-ui,sans-serif}
-#reset{background:#2f3743;color:#e8e6df}
-#done{background:#ffb703;color:#1c1500}
+#reset,#clear{background:#2f3743;color:#e8e6df}
+#done,#close{background:#ffb703;color:#1c1500}
+.sc{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px solid #2f3743}
+.sc b{color:#ffb703;font-size:17px}
+.sc small{color:#9aa0a8;font-size:13px}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<button id="gear" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+<div id="bar"><button class="ib" id="pbtn" aria-label="Пауза"></button><button class="ib" id="tbtn" aria-label="Рекорды"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg></button><button class="ib" id="gear" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
 <div id="panel" hidden><div class="card"><h2>Настройки</h2><div id="rows"></div>
 <div class="btns"><button id="reset">Сбросить</button><button id="done">Готово</button></div></div></div>
+<div id="scores" hidden><div class="card"><h2>Рекорды</h2><div id="list"></div>
+<div class="btns"><button id="clear">Очистить</button><button id="close">Закрыть</button></div></div></div>
 <script>
 const cv = document.getElementById('c'), g = cv.getContext('2d');
 let W, H, D, roadW, roadX, laneW, carW, carH, carY;
@@ -38,7 +45,7 @@ function resize() {
   W = innerWidth; H = innerHeight;
   cv.width = W * D; cv.height = H * D;
   g.setTransform(D, 0, 0, D, 0, 0);
-  roadW = Math.min(W * 0.92, H * 0.62, 460);
+  roadW = Math.min(W * 0.84, H * 0.62, 460);
   roadX = (W - roadW) / 2;
   laneW = roadW / 3;
   carW = laneW * 0.5; carH = carW * 1.9;
@@ -62,7 +69,8 @@ const PARAMS = [
   ['dbl', 'Шанс двух препятствий в ряду', 0, 100, 5, '%'],
   ['minGap', 'Мин. интервал между рядами', 0.3, 1.2, 0.1, 'с']
 ];
-let S = Object.assign({}, DEF), paused = false;
+let S = Object.assign({}, DEF), userPaused = false, panelOpen = false;
+const isPaused = () => userPaused || panelOpen;
 try { const j = JSON.parse(localStorage.getItem(KEY) || '{}'); for (const k in DEF) if (Number.isFinite(j[k])) S[k] = j[k]; } catch (e) {}
 function saveS() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
@@ -79,12 +87,57 @@ PARAMS.forEach(([k, label, min, max, step, unit]) => {
   r.append(l, inp); rows.append(r);
 });
 function syncUI() { for (const k in upd) upd[k](); }
-document.getElementById('gear').onclick = () => { syncUI(); ui.hidden = false; paused = true; };
-document.getElementById('done').onclick = () => { ui.hidden = true; paused = false; last = performance.now(); };
+document.getElementById('gear').onclick = () => { syncUI(); ui.hidden = false; panelOpen = true; };
+document.getElementById('done').onclick = () => { ui.hidden = true; panelOpen = false; last = performance.now(); };
 document.getElementById('reset').onclick = () => { S = Object.assign({}, DEF); saveS(); syncUI(); };
+
+// ---- пауза и таблица рекордов ----
+const pbtn = document.getElementById('pbtn');
+const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+pbtn.innerHTML = ICON_PAUSE;
+function setPause(v) {
+  if (st !== 'play') v = false;
+  userPaused = v; pbtn.innerHTML = v ? ICON_PLAY : ICON_PAUSE;
+  if (!v) last = performance.now();
+}
+pbtn.onclick = () => setPause(!userPaused);
+document.addEventListener('visibilitychange', () => { if (document.hidden && st === 'play') setPause(true); });
+
+const SKEY = 'trassa-scores';
+let scores = [];
+try { const j = JSON.parse(localStorage.getItem(SKEY) || '[]'); if (Array.isArray(j)) scores = j.filter(x => x && Number.isFinite(x.s) && Number.isFinite(x.d)); } catch (e) {}
+function saveScores() { try { localStorage.setItem(SKEY, JSON.stringify(scores)); } catch (e) {} }
+function addScore(v) {
+  if (v <= 0) return;
+  scores.push({ s: v, d: Date.now() });
+  scores.sort((a, b) => b.s - a.s || a.d - b.d);
+  scores = scores.slice(0, 10); saveScores();
+}
+const sbox = document.getElementById('scores'), list = document.getElementById('list');
+function fmt(d) { return new Date(d).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+function renderScores() {
+  list.textContent = '';
+  if (!scores.length) { list.textContent = 'Пока нет результатов'; return; }
+  scores.forEach((x, i) => {
+    const r = document.createElement('div'); r.className = 'sc';
+    const a = document.createElement('span'), b = document.createElement('b'), c = document.createElement('small');
+    b.textContent = x.s; a.append((i + 1) + '. ', b); c.textContent = fmt(x.d);
+    r.append(a, c); list.append(r);
+  });
+}
+document.getElementById('tbtn').onclick = () => { renderScores(); sbox.hidden = false; panelOpen = true; };
+document.getElementById('close').onclick = () => { sbox.hidden = true; panelOpen = false; last = performance.now(); };
+document.getElementById('clear').onclick = () => {
+  if (!confirm('Очистить таблицу рекордов?')) return;
+  scores = []; best = 0; saveScores();
+  try { localStorage.removeItem('trassa-best'); } catch (e) {}
+  renderScores();
+};
 
 let ptime = 0, inv = 0, speed = 0, sinceSpawn = 0, gap = 0, dash = 0, shake = 0, overAt = 0, best = 0;
 try { best = +localStorage.getItem('trassa-best') || 0; } catch (e) {}
+if (scores.length) best = Math.max(best, scores[0].s);
 
 function start() {
   lane = 1; cx = 1; obs = []; dist = 0; score = 0; lives = S.lives; inv = 0; shake = 0;
@@ -97,29 +150,43 @@ function move(d) { if (st === 'play') lane = Math.max(0, Math.min(2, lane + d));
 let px = 0;
 addEventListener('pointerdown', e => {
   if (e.target !== cv) return;
+  if (st === 'play' && userPaused) { setPause(false); return; }
   if (st !== 'play') { if (st === 'ready' || performance.now() - overAt > 500) start(); return; }
   px = e.clientX;
   move(e.clientX < W / 2 ? -1 : 1);
 });
 addEventListener('keydown', e => {
-  if (paused) return;
+  if (panelOpen) return;
+  if (e.key === 'p' || e.key === 'Escape') { setPause(!userPaused); return; }
+  if (isPaused()) return;
   if (e.key === 'ArrowLeft' || e.key === 'a') move(-1);
   else if (e.key === 'ArrowRight' || e.key === 'd') move(1);
   else if ((e.key === ' ' || e.key === 'Enter') && st !== 'play') start();
 });
 
 // ---- препятствия ----
+const TYPES = [['car', 30], ['truck', 14], ['cone', 12], ['barrier', 8], ['pothole', 12], ['blocks', 12], ['works', 12]];
+const pick = a => a[Math.random() * a.length | 0];
+function makeObs(type) {
+  const o = { type, w: carW, h: carH };
+  if (type === 'car') o.color = pick(['#3a86ff', '#e63946', '#2ec4b6', '#9d4edd', '#f4f1de']);
+  else if (type === 'truck') { o.w = carW * 1.2; o.h = carH * 2.7; o.color = pick(['#e8e6df', '#4d7cc7', '#d98c4a', '#7d8794']); o.cab = pick(['#e63946', '#2a9d8f', '#264653', '#f4a261']); }
+  else if (type === 'cone') o.w = o.h = carW * 0.5;
+  else if (type === 'barrier') { o.w = laneW * 0.8; o.h = carW * 0.5; }
+  else if (type === 'pothole') { o.w = carW * 1.1; o.h = carW * 0.9; }
+  else if (type === 'blocks') { o.n = Math.random() < 0.5 ? 1 : 3; o.w = laneW * 0.8; o.h = carH * 0.7 * o.n; }
+  else if (type === 'works') { o.w = laneW * 0.85; o.h = carH * 2.4; }
+  return o;
+}
+let rowH = 0;
 function spawnRow() {
   const n = (dist > H * 12 && Math.random() * 100 < S.dbl) ? 2 : 1;
   const free = [0, 1, 2].sort(() => Math.random() - 0.5).slice(0, n);
+  rowH = 0;
   for (const l of free) {
-    const r = Math.random();
-    let o;
-    if (r < 0.55) o = { type: 'car', w: carW, h: carH, color: ['#3a86ff', '#e63946', '#2ec4b6', '#9d4edd'][Math.random() * 4 | 0] };
-    else if (r < 0.8) o = { type: 'cone', w: carW * 0.5, h: carW * 0.5 };
-    else o = { type: 'barrier', w: laneW * 0.8, h: carW * 0.5 };
-    o.lane = l; o.y = -o.h;
-    obs.push(o);
+    let r = Math.random() * 100, type = 'car';
+    for (const [t, wt] of TYPES) { if (r < wt) { type = t; break; } r -= wt; }
+    const o = makeObs(type); o.lane = l; o.y = -o.h; obs.push(o); rowH = Math.max(rowH, o.h);
   }
 }
 
@@ -133,14 +200,16 @@ function update(dt) {
   dist += speed * dt;
   score = Math.floor(dist / H * 10);
   dash = (dash + speed * dt) % (H * 0.1);
+  decoD += speed * dt; if (decoD > H * 0.07) { decoD = 0; spawnDeco(-30); }
+  for (let i = deco.length - 1; i >= 0; i--) { deco[i].y += speed * dt; if (deco[i].y > H + 60) deco.splice(i, 1); }
   cx += (lane - cx) * Math.min(1, dt * 14);
   inv = Math.max(0, inv - dt); shake = Math.max(0, shake - dt);
 
   sinceSpawn += speed * dt;
   if (sinceSpawn >= gap) {
     sinceSpawn = 0;
-    gap = Math.max(carH * 2.4, speed * Math.max(S.minGap, 0.95 - dist / (H * 400)));
     spawnRow();
+    gap = Math.max(carH * 2.4, rowH * 1.5 + carH * 1.2, speed * Math.max(S.minGap, 0.95 - dist / (H * 400)));
   }
 
   const pxC = roadX + (cx + 0.5) * laneW;
@@ -151,11 +220,15 @@ function update(dt) {
     if (inv > 0) continue;
     const dx = Math.abs(laneX(o.lane) - pxC), dy = Math.abs(o.y - carY);
     if (dx < (carW + o.w) / 2 * 0.85 && dy < (carH + o.h) / 2 * 0.85) {
+      if (o.type === 'pothole') { // яма: только замедляет, жизнь не отнимает
+        if (!o.hit) { o.hit = true; speed *= 1 - S.crash / 200; shake = 0.2; if (navigator.vibrate) navigator.vibrate(40); }
+        continue;
+      }
       obs.splice(i, 1);
       lives--; inv = S.inv; shake = 0.3; speed *= 1 - S.crash / 100;
       if (navigator.vibrate) navigator.vibrate(80);
       if (lives <= 0) {
-        st = 'over'; overAt = performance.now();
+        st = 'over'; overAt = performance.now(); addScore(score);
         if (score > best) { best = score; try { localStorage.setItem('trassa-best', best); } catch (e) {} }
       }
     }
@@ -170,31 +243,116 @@ function rr(x, y, w, h, r, fill) {
   g.fillStyle = fill; g.fill();
 }
 
-function drawCar(x, y, color) {
-  const w = carW, h = carH;
-  rr(x - w / 2, y - h / 2, w, h, w * 0.22, color);
-  rr(x - w * 0.36, y - h * 0.22, w * 0.72, h * 0.26, w * 0.1, 'rgba(10,14,20,.75)');
-  rr(x - w * 0.36, y + h * 0.18, w * 0.72, h * 0.14, w * 0.08, 'rgba(10,14,20,.55)');
+function circ(x, y, r) { g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); }
+function ell(x, y, rx, ry) { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.283); g.fill(); }
+function wheel(x, y, w, h) { rr(x - w / 2, y - h / 2, w, h, 2, '#0d0f13'); }
+
+function drawCar(x, y, color, stripe) {
+  const w = carW, h = carH, x0 = x - w / 2, y0 = y - h / 2;
+  rr(x0 + 3, y0 + 5, w, h, w * 0.25, 'rgba(0,0,0,.3)');
+  [0.2, 0.74].forEach(f => { wheel(x0 - 1, y0 + h * f + h * 0.07, w * 0.14, h * 0.17); wheel(x0 + w + 1, y0 + h * f + h * 0.07, w * 0.14, h * 0.17); });
+  rr(x0 - w * 0.08, y0 + h * 0.3, w * 0.12, h * 0.07, 2, color); rr(x0 + w * 0.96, y0 + h * 0.3, w * 0.12, h * 0.07, 2, color);
+  rr(x0, y0, w, h, w * 0.24, color);
+  if (stripe) { g.fillStyle = stripe; g.fillRect(x - w * 0.07, y0 + h * 0.03, w * 0.14, h * 0.94); }
+  rr(x0 + w * 0.13, y0 + h * 0.2, w * 0.74, h * 0.2, w * 0.1, 'rgba(14,22,34,.9)');
+  rr(x0 + w * 0.16, y0 + h * 0.42, w * 0.68, h * 0.22, 3, 'rgba(255,255,255,.2)');
+  rr(x0 + w * 0.15, y0 + h * 0.67, w * 0.7, h * 0.12, w * 0.08, 'rgba(14,22,34,.85)');
+  rr(x0 + w * 0.08, y0 + h * 0.015, w * 0.24, h * 0.05, 2, '#fff3b0'); rr(x0 + w * 0.68, y0 + h * 0.015, w * 0.24, h * 0.05, 2, '#fff3b0');
+  rr(x0 + w * 0.08, y0 + h * 0.935, w * 0.24, h * 0.04, 2, '#ff3b3b'); rr(x0 + w * 0.68, y0 + h * 0.935, w * 0.24, h * 0.04, 2, '#ff3b3b');
+}
+
+function drawTruck(x, y, o) {
+  const w = o.w, h = o.h, x0 = x - w / 2, y0 = y - h / 2;
+  rr(x0 + 3, y0 + 5, w, h, 6, 'rgba(0,0,0,.3)');
+  [0.08, 0.36, 0.5, 0.78].forEach(f => { wheel(x0 - 1, y0 + h * f + h * 0.05, w * 0.1, h * 0.08); wheel(x0 + w + 1, y0 + h * f + h * 0.05, w * 0.1, h * 0.08); });
+  rr(x0, y0 + h * 0.27, w, h * 0.73, 4, o.color);
+  g.fillStyle = 'rgba(0,0,0,.14)';
+  for (let i = 1; i < 9; i++) g.fillRect(x0 + 2, y0 + h * (0.27 + i * 0.08), w - 4, 2);
+  rr(x0 + w * 0.06, y0, w * 0.88, h * 0.25, w * 0.2, o.cab);
+  rr(x0 + w * 0.14, y0 + h * 0.05, w * 0.72, h * 0.07, 4, 'rgba(14,22,34,.9)');
+  rr(x0 + w * 0.1, y0 + h * 0.004, w * 0.2, h * 0.016, 2, '#fff3b0'); rr(x0 + w * 0.7, y0 + h * 0.004, w * 0.2, h * 0.016, 2, '#fff3b0');
+  rr(x0 + w * 0.1, y0 + h * 0.98, w * 0.2, h * 0.014, 2, '#ff3b3b'); rr(x0 + w * 0.7, y0 + h * 0.98, w * 0.2, h * 0.014, 2, '#ff3b3b');
+}
+
+function cone(x, y, s) {
+  g.fillStyle = 'rgba(0,0,0,.25)'; circ(x + 2, y + 3, s * 0.5);
+  g.fillStyle = '#ff7b00'; circ(x, y, s * 0.5);
+  g.fillStyle = '#fff'; circ(x, y, s * 0.3);
+  g.fillStyle = '#ff7b00'; circ(x, y, s * 0.14);
+}
+
+function barrier(x, y, w, hh) {
+  rr(x - w / 2, y - hh / 2, w, hh, 4, '#f4f1de');
+  g.save(); g.beginPath(); g.rect(x - w / 2, y - hh / 2, w, hh); g.clip(); g.fillStyle = '#e63946';
+  for (let k = -2; k < w / hh + 2; k++) {
+    const sx = x - w / 2 + k * hh;
+    g.beginPath(); g.moveTo(sx, y + hh / 2); g.lineTo(sx + hh * 0.5, y + hh / 2); g.lineTo(sx + hh, y - hh / 2); g.lineTo(sx + hh * 0.5, y - hh / 2); g.fill();
+  }
+  g.restore();
+}
+
+function drawPothole(x, y, o) {
+  g.fillStyle = 'rgba(0,0,0,.3)'; ell(x + 1, y + 2, o.w / 2 + 3, o.h / 2 + 3);
+  g.fillStyle = '#0c0e12'; ell(x, y, o.w / 2, o.h / 2);
+  g.fillStyle = '#1b1f27'; ell(x - o.w * 0.08, y - o.h * 0.1, o.w * 0.3, o.h * 0.28);
+  g.strokeStyle = '#454b58'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, o.w / 2, o.h / 2, 0, 0, 6.283); g.stroke();
+}
+
+function drawBlocks(x, y, o) {
+  const w = o.w, h = o.h, sh = h / o.n;
+  rr(x - w / 2 + 3, y - h / 2 + 4, w, h, 4, 'rgba(0,0,0,.3)');
+  for (let i = 0; i < o.n; i++) {
+    const yy = y - h / 2 + i * sh;
+    rr(x - w / 2, yy + 1, w, sh - 2, 4, '#9aa0a8');
+    rr(x - w / 2 + 3, yy + 4, w - 6, sh - 8, 3, '#b7bcc4');
+    g.fillStyle = '#f2c230'; g.fillRect(x - w * 0.35, yy + sh * 0.42, w * 0.7, sh * 0.16);
+  }
+}
+
+function drawWorks(x, y, o) {
+  const w = o.w, h = o.h, bh = carW * 0.4;
+  rr(x - w / 2, y - h / 2, w, h, 6, 'rgba(255,183,3,.14)');
+  rr(x - w * 0.2, y - h * 0.15, w * 0.4, h * 0.3, 6, '#ffb703');
+  rr(x - w * 0.24, y - h * 0.27, w * 0.48, h * 0.1, 4, '#6c757d');
+  rr(x - w * 0.12, y - h * 0.06, w * 0.24, h * 0.1, 4, 'rgba(14,22,34,.85)');
+  [-1, 1].forEach(sg => { for (let k = 0; k < 4; k++) cone(x + sg * w * 0.38, y - h / 2 + bh + (h - 2 * bh) * (k + 0.5) / 4, carW * 0.34); });
+  barrier(x, y - h / 2 + bh / 2, w, bh); barrier(x, y + h / 2 - bh / 2, w, bh);
+  if (Math.floor(performance.now() / 300) % 2) { g.fillStyle = '#ffd60a'; circ(x - w * 0.3, y - h / 2 + bh / 2, 5); circ(x + w * 0.3, y + h / 2 - bh / 2, 5); }
 }
 
 function drawObs(o) {
   const x = laneX(o.lane), y = o.y;
-  if (o.type === 'car') drawCar(x, y, o.color);
-  else if (o.type === 'cone') {
-    g.fillStyle = '#ff7b00'; g.beginPath();
-    g.moveTo(x, y - o.h / 2); g.lineTo(x + o.w / 2, y + o.h / 2); g.lineTo(x - o.w / 2, y + o.h / 2); g.fill();
-    g.fillStyle = '#fff'; g.fillRect(x - o.w * 0.2, y, o.w * 0.4, o.h * 0.14);
-  } else {
-    rr(x - o.w / 2, y - o.h / 2, o.w, o.h, 4, '#f4f1de');
-    g.save(); g.beginPath(); g.rect(x - o.w / 2, y - o.h / 2, o.w, o.h); g.clip();
-    g.fillStyle = '#e63946';
-    for (let k = -2; k < 8; k++) {
-      const sx = x - o.w / 2 + k * o.h;
-      g.beginPath(); g.moveTo(sx, y + o.h / 2); g.lineTo(sx + o.h * 0.5, y + o.h / 2);
-      g.lineTo(sx + o.h * 1.0, y - o.h / 2); g.lineTo(sx + o.h * 0.5, y - o.h / 2); g.fill();
-    }
-    g.restore();
-  }
+  ({ car: () => drawCar(x, y, o.color), truck: () => drawTruck(x, y, o), cone: () => cone(x, y, o.w),
+     barrier: () => barrier(x, y, o.w, o.h), pothole: () => drawPothole(x, y, o),
+     blocks: () => drawBlocks(x, y, o), works: () => drawWorks(x, y, o) })[o.type]();
+}
+
+// ---- обочина: деревья, кусты, мусор ----
+let deco = [], decoD = 0;
+function spawnDeco(y) {
+  const left = Math.random() < 0.5, m = Math.max(roadX, 14), r0 = Math.random();
+  const d = { y, a: Math.random() * 6.28 };
+  const green = Math.random() < 0.5 ? ['#1b4d2b', '#2f7d3f', '#4a9e57'] : ['#2a5a35', '#3d8a4b', '#66b36f'];
+  if (r0 < 0.5) { d.t = 'tree'; d.r = 15 + Math.random() * 11; d.c = green; d.x = m * 0.5 + (Math.random() - 0.5) * Math.min(m * 0.7, 160); }
+  else if (r0 < 0.65) { d.t = 'bush'; d.r = 8 + Math.random() * 5; d.c = green; d.x = m * 0.5 + (Math.random() - 0.5) * Math.min(m * 0.7, 160); }
+  else { d.t = ['bag', 'bottle', 'tire', 'can'][Math.random() * 4 | 0]; d.x = m - 6 - Math.random() * Math.min(m * 0.4, 30); }
+  if (!left) d.x = W - d.x;
+  deco.push(d);
+}
+function fillDeco() { deco = []; for (let y = 0; y < H; y += H * 0.07) spawnDeco(y); }
+
+function drawDeco(d) {
+  g.save(); g.translate(d.x, d.y); g.rotate(d.a);
+  if (d.t === 'tree' || d.t === 'bush') {
+    g.fillStyle = 'rgba(0,0,0,.25)'; circ(3, 4, d.r);
+    g.fillStyle = d.c[0]; circ(0, 0, d.r);
+    g.fillStyle = d.c[1]; circ(-d.r * 0.2, -d.r * 0.2, d.r * 0.7);
+    g.fillStyle = d.c[2]; circ(-d.r * 0.3, -d.r * 0.3, d.r * 0.35);
+  } else if (d.t === 'bag') rr(-6, -4, 12, 9, 3, '#e8e6df');
+  else if (d.t === 'bottle') rr(-2.5, -7, 5, 14, 2, '#2ec4b6');
+  else if (d.t === 'can') { rr(-3.5, -5, 7, 10, 2, '#e63946'); g.fillStyle = '#e8e6df'; g.fillRect(-3.5, -1, 7, 2); }
+  else { g.fillStyle = '#15181d'; circ(0, 0, 8); g.fillStyle = '#3a404c'; circ(0, 0, 4); }
+  g.restore();
 }
 
 function text(s, x, y, size, color, weight) {
@@ -211,6 +369,8 @@ function panel(title, lines) {
 
 function draw() {
   g.fillStyle = '#1f3a2c'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#23432f';
+  for (let y = -H * 0.1 + dash; y < H; y += H * 0.1) g.fillRect(0, y, W, H * 0.05);
   g.save();
   if (shake > 0) g.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
   g.fillStyle = '#2a2f3a'; g.fillRect(roadX, -20, roadW, H + 40);
@@ -221,9 +381,10 @@ function draw() {
   for (let i = 1; i < 3; i++) { g.beginPath(); g.moveTo(roadX + i * laneW, -20); g.lineTo(roadX + i * laneW, H + 20); g.stroke(); }
   g.setLineDash([]);
 
+  deco.forEach(drawDeco);
   obs.forEach(drawObs);
   if (st !== 'over' && (inv <= 0 || Math.floor(inv * 10) % 2 === 0))
-    drawCar(roadX + (cx + 0.5) * laneW, carY, '#ffb703');
+    drawCar(roadX + (cx + 0.5) * laneW, carY, '#ffb703', '#fff3d6');
   g.restore();
 
   const u = Math.min(W, 420) / 420;
@@ -233,17 +394,20 @@ function draw() {
     g.font = '500 ' + 14 * u + 'px system-ui,sans-serif'; g.fillStyle = '#c9c6bd';
     g.fillText(Math.round(speed / H * 100) + ' км/ч', 16, 62 * u);
     g.fillStyle = '#fff';
-    g.textAlign = 'right'; g.fillStyle = '#e63946';
-    g.fillText('♥'.repeat(Math.max(lives, 0)), W - 66, 40 * u);
+    g.font = '700 ' + 22 * u + 'px system-ui,sans-serif'; g.textAlign = 'left'; g.fillStyle = '#e63946';
+    g.fillText('♥'.repeat(Math.max(lives, 0)), 16, 90 * u);
   }
   if (st === 'ready') panel('Трасса', ['Тап слева — полоса влево', 'Тап справа — полоса вправо', 'Три жизни. Не врезайся.', '', 'Тапни, чтобы начать']);
+  if (st === 'play' && userPaused) panel('Пауза', ['Тапни, чтобы продолжить']);
   if (st === 'over') panel('Авария', ['Счёт: ' + score, 'Рекорд: ' + best, '', 'Тапни, чтобы ехать снова']);
 }
 
+fillDeco();
 let last = performance.now();
 function loop(t) {
   const dt = Math.min((t - last) / 1000, 0.05); last = t;
-  if (st === 'play' && !paused) update(dt);
+  if (st === 'play' && !isPaused()) update(dt);
+  pbtn.disabled = st !== 'play';
   draw();
   requestAnimationFrame(loop);
 }
